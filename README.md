@@ -15,6 +15,14 @@ It is an *agent observability dashboard* with a twist: instead of tables of trac
 
 > Unofficial fan project. Not affiliated with or endorsed by Anthropic.
 
+> **Screenshots predate the latest update.** Since they were taken:
+> - the root folder is no longer a bright core but an **antimatter heart**: a black void with a swirling violet rim and particles spiralling into it;
+> - **each level of the tree has its own colour**: amber for the folders right under the root, then magenta, cyan, green and violet deeper down; files take their folder's colour, dimmer, and a legend at the bottom lists the layers;
+> - **size follows depth**: each level is half the size of the one above, files are smaller than the folders of their level, and folders holding more files are a little bigger than their neighbours;
+> - **links** between a folder and its children are drawn in the child's layer colour;
+> - in Brain and Neural, **each folder owns its own region**, so sibling files sit together instead of being scattered;
+> - the **City** and **Circuit** styles were removed.
+
 ---
 
 ## Features
