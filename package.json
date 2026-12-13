@@ -1,0 +1,27 @@
+{
+  "name": "claude-brain-visualizer",
+  "version": "1.0.0",
+  "description": "Real-time 3D visualizer of Claude Code activity: every read, edit and command from every session, live on a map of your projects.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node demo.js",
+    "hooks:install": "node install.js",
+    "hooks:uninstall": "node uninstall.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "claude",
+    "claude-code",
+    "visualizer",
+    "threejs",
+    "observability",
+    "agents"
+  ]
+}

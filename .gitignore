@@ -1,0 +1,9 @@
+node_modules/
+config.json
+last-root.json
+hot.json
+server.log
+.spawn.lock
+.open.lock
+*.bak
+*.bak.*

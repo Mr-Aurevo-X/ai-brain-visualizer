@@ -1,0 +1,5 @@
+{
+  "root": "C:\\path\\to\\your\\projects",
+  "pin": true,
+  "ignore": ["backups"]
+}
