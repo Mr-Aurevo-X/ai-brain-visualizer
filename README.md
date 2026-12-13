@@ -11,11 +11,7 @@ Every file read, every edit, every shell command, from every agent session runni
 |---|---|
 | ![Galaxy style](docs/galaxy.png) | ![Neural style](docs/neural.png) |
 
-| City | Circuit |
-|---|---|
-| ![City style](docs/city.png) | ![Circuit style](docs/circuit.png) |
-
-It is an *agent observability dashboard* with a twist: instead of tables of traces, your codebase becomes a living brain (or a galaxy, a neon city, a circuit board…) and you watch your agents think.
+It is an *agent observability dashboard* with a twist: instead of tables of traces, your codebase becomes a living brain (or a neural network, or a galaxy) and you watch your agents think.
 
 > Unofficial fan project. Not affiliated with or endorsed by Anthropic.
 
@@ -24,12 +20,11 @@ It is an *agent observability dashboard* with a twist: instead of tables of trac
 ## Features
 
 - **Live, multi-session**: run 1 or 10 agent sessions at once; each gets its own colour in the activity stream.
-- **5 visual styles**, switch with the **STYLE** button or the **G** key:
+- **3 visual styles**, switch with the **STYLE** button or the **G** key:
   - **Brain** (default): the agent (the Claude mascot in the example setup) sits at the base of the brainstem, signals climb to your root folder at the centre of the brain and fan out to folders, sub-folders and files on the cortex.
   - **Neural**: a spherical neural network around a pulsing core.
   - **Galaxy**: a spiral galaxy where each arm is a project.
-  - **City**: a neon city, one district per project, one building per file.
-  - **Circuit**: a PCB with a CPU, one chip per project, data packets on copper traces.
+- **Tree at a glance**: your root folder is an antimatter heart; each level of the tree is half the size of the one above and has its own colour (legend at the bottom), with folders holding more files a little bigger than their neighbours.
 - **Side panels**: live action stream, telemetry (reads / writes / commands / thinking), currently running tools with timers, project scan (folders, files, lines of code, disk size, languages) and a **thermal map** of the most edited files (kept on disk, resettable).
 - **Long-running commands** keep pulsing while they run; commands on the whole root sweep across all projects.
 - **Zero cloud**: everything runs on `127.0.0.1`. Nothing leaves your machine.
@@ -97,7 +92,7 @@ Restart the server after changing it (see *Commands* below).
 ## Usage
 
 - Open **http://localhost:3333** (it opens by itself on the first tool call).
-- **G** or the **STYLE** button: cycle Brain → Neural → Galaxy → City → Circuit (your choice is remembered).
+- **G** or the **STYLE** button: cycle Brain → Neural → Galaxy (your choice is remembered).
 - Mouse: drag to orbit, wheel to zoom. Double-click: fullscreen.
 - **⟲** next to *THERMAL MAP*: reset the most-edited-files list.
 
@@ -169,8 +164,7 @@ Requests with a browser `Origin` other than localhost are rejected, and the serv
 ## Limitations
 
 - Only actions reported by the agent are visible (with Claude Code: actions done through its tools). A file changed by a shell command (`sed`, a script, `cp`…) shows as a command, not as an edit.
-- Very large folders are capped at 2,500 nodes on screen; actions on files that are not drawn light up their nearest drawn folder.
-- City shows the 36 largest sub-folders and Circuit the 20 largest.
+- Very large folders are capped at 3,000 nodes on screen; actions on files that are not drawn light up their nearest drawn folder.
 
 ## Uninstall
 

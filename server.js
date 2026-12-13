@@ -14,7 +14,7 @@ let CONFIG = {};
 try { CONFIG = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch {}
 const PINNED = !!(CONFIG.pin && CONFIG.root);
 const MAX_EXTRA = 600;
-const MAX_NODES = 2500;
+const MAX_NODES = 3000;
 const MAX_DEPTH = 10;
 const IGNORE = new Set([
   'node_modules', '.git', '.svn', '.hg', '.next', '.nuxt', '.cache', '__pycache__',
