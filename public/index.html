@@ -122,7 +122,7 @@
 
 <div id="rightCol">
 <div id="stats" class="panel">
-  <div class="ttl"><span>TELEMETRY</span><span>CLAUDE</span></div>
+  <div class="ttl"><span>TELEMETRY</span><span>AI AGENTS</span></div>
   <div class="grid4">
     <div class="cell total"><div class="k">OPERATIONS</div><div class="v" id="cTotal">0</div></div>
     <div class="cell"><div class="k">READ</div><div class="v" id="cRead" style="color:var(--cyan)">0</div></div>
@@ -395,7 +395,7 @@ function setTree(list, files) {
   });
   computeLayout();
   document.getElementById('nodeCount').textContent = `${nodes.length - 1} NODES`;
-  document.getElementById('idle').textContent = nodes.length <= 1 ? (rootPath ? 'EMPTY PROJECT — AWAITING FILES' : 'AWAITING CLAUDE SESSION…') : '';
+  document.getElementById('idle').textContent = nodes.length <= 1 ? (rootPath ? 'EMPTY PROJECT — AWAITING FILES' : 'AWAITING AGENT SESSION…') : '';
   rebuildDirLabels();
   refreshHot();
   for (const k in ALT) ALT[k].dirty = true;
@@ -434,7 +434,7 @@ function galaxyLayout(kids, leaves) {
   for (let i = 1; i < n; i++) nodes[i].target.copy(pos[i]);
   buildNebula();
 }
-// ---- BRAIN: implicit shape (two folded hemispheres, temporal lobes, cerebellum); Claude sits at the base of the brainstem
+// ---- BRAIN: implicit shape (two folded hemispheres, temporal lobes, cerebellum); the agent (Claude in the default setup) sits at the base of the brainstem
 const BRAIN_C = new THREE.Vector3(0, 45, 0), STEM = new THREE.Vector3(0, -82, -44), STEM_TOP = new THREE.Vector3(0, 10, -28), BRAIN_HUB = new THREE.Vector3(0, 40, -8); // hub = watched root, at the centre of the brain
 function brainInside(x, y, z) {
   // gyri: twisted 3D waves give cortex-like convolutions
@@ -1195,7 +1195,7 @@ ALT.circuit = (() => {
       const gr = b.createLinearGradient(x0, y0, x0 + CW, y0 + CH); gr.addColorStop(0, '#16222a'); gr.addColorStop(1, '#070c10'); b.fillStyle = gr; b.fillRect(x0, y0, CW, CH);
       const dw = CW * 0.56, dh = CH * 0.5, dx = cx - dw / 2, dy = cy - dh / 2 - 8; b.fillStyle = '#0b1a22'; b.fillRect(dx, dy, dw, dh);
       b.strokeStyle = 'rgba(0,229,255,0.12)'; for (let x = dx + 4; x < dx + dw; x += 5) { b.beginPath(); b.moveTo(x, dy + 3); b.lineTo(x, dy + dh - 3); b.stroke(); }
-      b.fillStyle = '#7fe9ff'; b.textAlign = 'center'; b.font = `bold ${Math.max(10, CW / 16)}px Consolas, monospace`; b.fillText('CLAUDE', cx, dy + dh + 16); b.fillStyle = '#4a8a9a'; b.font = '9px Consolas, monospace'; b.fillText('NEURAL CORE  //  ' + ROOT_LABEL().toUpperCase().slice(-28), cx, dy + dh + 29); }
+      b.fillStyle = '#7fe9ff'; b.textAlign = 'center'; b.font = `bold ${Math.max(10, CW / 16)}px Consolas, monospace`; b.fillText('AI AGENT', cx, dy + dh + 16); b.fillStyle = '#4a8a9a'; b.font = '9px Consolas, monospace'; b.fillText('NEURAL CORE  //  ' + ROOT_LABEL().toUpperCase().slice(-28), cx, dy + dh + 29); }
     L = { board, chips, unitOf: U.unitOf, compOf, cx, cy, CW, CH, chipW, chipH, w, h };
     packets.length = 0;
   };
@@ -1281,7 +1281,7 @@ function buildBrain() {
     const m = new THREE.Line(new THREE.BufferGeometry().setFromPoints(seg), new THREE.LineBasicMaterial({ color: '#bfe6ff', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     m.userData.ph = Math.random() * 10; m.userData.sp = 0.3 + Math.random() * 0.8; brainDeco.add(m); brainFib.push(m);
   }
-  // brainstem + spinal glow from Claude up to the root hub
+  // brainstem + spinal glow from the agent up to the root hub
   const S = 700, sp = new Float32Array(S * 3), scol = new Float32Array(S * 3);
   for (let i = 0; i < S; i++) {
     const t = Math.random(), base = STEM.clone().lerp(BRAIN_HUB, t), rr = (7 + 10 * t) * Math.sqrt(Math.random()), an = Math.random() * Math.PI * 2;

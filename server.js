@@ -34,7 +34,7 @@ let watcher = null;
 let rescanTimer = null;
 const mtimes = new Map();    // lowercased id -> last seen mtime (filters last-access noise)
 const fileStats = new Map(); // id -> { r, w }
-const extra = new Map();     // ids touched by Claude beyond the scan cap: id -> isDir
+const extra = new Map();     // ids touched by the agent beyond the scan cap: id -> isDir
 const counters = { total: 0, read: 0, write: 0, bash: 0, think: 0 };
 const log = [];              // recent events (for late joiners)
 

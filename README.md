@@ -1,7 +1,9 @@
 # AI Brain Visualizer
 
-**A real-time 3D view of what your AI coding agents are doing.** Built for Claude Code, works with any agent that can send an HTTP request.
-Every file read, every edit, every shell command, from every Claude Code session running on your machine, is drawn live as a signal travelling through a glowing map of your projects.
+**A real-time 3D view of what your AI coding agents are doing.**
+Every file read, every edit, every shell command, from every agent session running on your machine, is drawn live as a signal travelling through a glowing map of your projects.
+
+> **Claude Code is used here as the example agent**: it gets a ready-made integration (hooks + installer), and the screenshots show it at work. Any other agent or tool can feed the visualizer through a simple HTTP endpoint, see [Use it with other AI tools](#use-it-with-other-ai-tools).
 
 ![Brain style](docs/brain.png)
 
@@ -21,9 +23,9 @@ It is an *agent observability dashboard* with a twist: instead of tables of trac
 
 ## Features
 
-- **Live, multi-session**: run 1 or 10 Claude Code sessions at once; each gets its own colour in the activity stream.
+- **Live, multi-session**: run 1 or 10 agent sessions at once; each gets its own colour in the activity stream.
 - **5 visual styles**, switch with the **STYLE** button or the **G** key:
-  - **Brain** (default): Claude sits at the base of the brainstem, signals climb to your root folder at the centre of the brain and fan out to folders, sub-folders and files on the cortex.
+  - **Brain** (default): the agent (the Claude mascot in the example setup) sits at the base of the brainstem, signals climb to your root folder at the centre of the brain and fan out to folders, sub-folders and files on the cortex.
   - **Neural**: a spherical neural network around a pulsing core.
   - **Galaxy**: a spiral galaxy where each arm is a project.
   - **City**: a neon city, one district per project, one building per file.
@@ -33,7 +35,7 @@ It is an *agent observability dashboard* with a twist: instead of tables of trac
 - **Zero cloud**: everything runs on `127.0.0.1`. Nothing leaves your machine.
 - Double-click the scene for fullscreen.
 
-## How it works
+## How it works (example: Claude Code)
 
 ```
 Claude Code session(s)                       your browser
@@ -49,14 +51,14 @@ Claude Code session(s)                       your browser
 - `public/index.html` is the whole UI (Three.js from a CDN, no build step).
 - `mcp.js` is an optional tiny MCP server for Claude Desktop: it makes sure the visualizer is running and opens it when Claude Desktop starts. It also exposes one tool, `open_brain_visualizer`.
 
-## Requirements
+## Requirements (example setup)
 
 - [Node.js](https://nodejs.org) 18 or newer
 - [Claude Code](https://docs.claude.com/en/docs/claude-code) (CLI, desktop app or IDE extension)
 - A modern browser with WebGL
 - Windows, macOS or Linux
 
-## Install
+## Install (Claude Code example)
 
 ```bash
 git clone https://github.com/Mr-Aurevo-X/ai-brain-visualizer.git
@@ -166,7 +168,7 @@ Requests with a browser `Origin` other than localhost are rejected, and the serv
 
 ## Limitations
 
-- Only actions done through Claude's tools are visible. A file changed by a shell command (`sed`, a script, `cp`…) shows as a command, not as an edit.
+- Only actions reported by the agent are visible (with Claude Code: actions done through its tools). A file changed by a shell command (`sed`, a script, `cp`…) shows as a command, not as an edit.
 - Very large folders are capped at 2,500 nodes on screen; actions on files that are not drawn light up their nearest drawn folder.
 - City shows the 36 largest sub-folders and Circuit the 20 largest.
 

@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-These steps install and run AI Brain Visualizer for the user. Follow them in order and report the result of each step.
+These steps install and run AI Brain Visualizer for the user, using the ready-made Claude Code integration (the example setup). For another agent, skip step 3 and have it POST events to http://127.0.0.1:3333/event as described in the README. Follow them in order and report the result of each step.
 
 ## 1. Check prerequisites
 
