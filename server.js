@@ -1,5 +1,5 @@
 'use strict';
-// Claude Brain Visualizer — local server (HTTP + WebSocket + recursive fs watcher)
+// AI Brain Visualizer — local server (HTTP + WebSocket + recursive fs watcher)
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -414,7 +414,7 @@ const server = http.createServer((req, res) => {
     return;
   }
   if (req.method === 'GET' && url.pathname === '/health') {
-    return json(res, 200, { ok: true, app: 'claude-brain-visualizer', pid: process.pid, clients: wss.clients.size, root, nodes: tree.length });
+    return json(res, 200, { ok: true, app: 'ai-brain-visualizer', pid: process.pid, clients: wss.clients.size, root, nodes: tree.length });
   }
   if (req.method === 'GET' && url.pathname === '/state') {
     return json(res, 200, { root, tree, counters, files: Object.fromEntries(fileStats), hot: hotList() });

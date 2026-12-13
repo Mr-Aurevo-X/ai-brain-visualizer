@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), os = require('os');
 const DIR = __dirname.split(path.sep).join('/');
 const NODE = process.execPath;
 const HOOK_CMD = `node "${DIR}/hook.js"`;
-const isOurs = (c = '') => c.includes(DIR + '/hook.js') || c.includes('claude-brain-visualizer');
+const isOurs = (c = '') => c.includes(DIR + '/hook.js') || c.includes('ai-brain-visualizer') || c.includes('claude-brain-visualizer');
 
 function load(file) { try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { if (e.code === 'ENOENT') return {}; throw e; } }
 function save(file, obj) {

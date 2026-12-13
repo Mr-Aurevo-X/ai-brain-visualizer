@@ -12,7 +12,7 @@ ensureServer({ open: 'ifNoClient' })
 
 const TOOLS = [{
   name: 'open_brain_visualizer',
-  description: 'Start (if needed) and open the Claude Brain 3D visualizer at ' + URL_UI,
+  description: 'Start (if needed) and open the AI Brain 3D visualizer at ' + URL_UI,
   inputSchema: { type: 'object', properties: {}, additionalProperties: false },
 }];
 

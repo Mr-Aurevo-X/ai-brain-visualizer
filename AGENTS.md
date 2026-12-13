@@ -1,6 +1,6 @@
 # Instructions for AI agents
 
-These steps install and run Claude Brain Visualizer for the user. Follow them in order and report the result of each step.
+These steps install and run AI Brain Visualizer for the user. Follow them in order and report the result of each step.
 
 ## 1. Check prerequisites
 
@@ -12,8 +12,8 @@ These steps install and run Claude Brain Visualizer for the user. Follow them in
 The hooks will point to this folder, so do not use a temporary directory.
 
 ```bash
-git clone https://github.com/Mr-Aurevo-X/claude-brain-visualizer.git
-cd claude-brain-visualizer
+git clone https://github.com/Mr-Aurevo-X/ai-brain-visualizer.git
+cd ai-brain-visualizer
 npm install
 ```
 

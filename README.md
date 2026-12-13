@@ -1,9 +1,13 @@
-# Claude Brain Visualizer
+# AI Brain Visualizer
 
-**A real-time 3D view of what your Claude Code agents are doing.**
+**A real-time 3D view of what your AI coding agents are doing.** Built for Claude Code, works with any agent that can send an HTTP request.
 Every file read, every edit, every shell command, from every Claude Code session running on your machine, is drawn live as a signal travelling through a glowing map of your projects.
 
 ![Brain style](docs/brain.png)
+
+| Galaxy | Neural |
+|---|---|
+| ![Galaxy style](docs/galaxy.png) | ![Neural style](docs/neural.png) |
 
 | City | Circuit |
 |---|---|
@@ -55,8 +59,8 @@ Claude Code session(s)                       your browser
 ## Install
 
 ```bash
-git clone https://github.com/Mr-Aurevo-X/claude-brain-visualizer.git
-cd claude-brain-visualizer
+git clone https://github.com/Mr-Aurevo-X/ai-brain-visualizer.git
+cd ai-brain-visualizer
 npm install
 node install.js
 ```
@@ -111,7 +115,7 @@ Demo events are drawn but never counted in the telemetry or the thermal map.
 
 Paste this to Claude Code (or any coding agent that can run shell commands):
 
-> Clone https://github.com/Mr-Aurevo-X/claude-brain-visualizer into a permanent folder, run `npm install` and `node install.js` there, then tell me to start a new session and open http://localhost:3333. If I want it to always show one folder, create `config.json` from `config.example.json` with that folder as `root`.
+> Clone https://github.com/Mr-Aurevo-X/ai-brain-visualizer into a permanent folder, run `npm install` and `node install.js` there, then tell me to start a new session and open http://localhost:3333. If I want it to always show one folder, create `config.json` from `config.example.json` with that folder as `root`.
 
 [AGENTS.md](AGENTS.md) contains step-by-step instructions written for AI agents.
 
