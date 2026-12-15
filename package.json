@@ -12,7 +12,7 @@
   "dependencies": {
     "ws": "^8.18.0"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-or-later",
   "engines": {
     "node": ">=18"
   },

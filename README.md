@@ -184,4 +184,5 @@ Then delete the folder.
 
 ## License
 
-[MIT](LICENSE)
+[GPL-3.0-or-later](LICENSE). Copyright (C) 2026 Mr-Aurevo-X.
+Versions published before this change remain available under the MIT license.
