@@ -51,7 +51,7 @@ Claude Code session(s)                       your browser
 
 - `hook.js` is called by Claude Code before and after every tool call. It forwards *what* the tool does (tool name, file path or command) to the local server, starts the server if needed, prints nothing and always exits 0, so it can never block or change Claude.
 - `server.js` scans the watched folder, watches it for changes, keeps counters, and pushes everything to the page over WebSocket.
-- `public/index.html` is the whole UI (Three.js from a CDN, no build step).
+- `public/index.html` is the whole UI (no build step). Three.js is loaded from `public/vendor/three/` if you put a copy there (works offline and in browsers that block CDNs), otherwise from the jsDelivr CDN.
 - `mcp.js` is an optional tiny MCP server for Claude Desktop: it makes sure the visualizer is running and opens it when Claude Desktop starts. It also exposes one tool, `open_brain_visualizer`.
 
 ## Requirements (example setup)
@@ -94,6 +94,7 @@ By default the visualizer follows the working directory of your Claude sessions.
 - `root`: the folder to map.
 - `pin`: `true` keeps that folder even when a session works elsewhere.
 - `ignore`: extra folder names to skip (on top of `node_modules`, `.git`, `build`, `dist`, `target`, `.venv`…).
+- `roots` (optional): one folder per OS, used instead of `root` on that OS. Handy when the same projects folder is shared by Windows and Linux (dual boot, external drive): `"roots": { "win32": "D:\\Dev", "linux": "/mnt/data/Dev" }`.
 
 Restart the server after changing it (see *Commands* below).
 
@@ -173,6 +174,7 @@ Requests with a browser `Origin` other than localhost are rejected, and the serv
 
 - Only actions reported by the agent are visible (with Claude Code: actions done through its tools). A file changed by a shell command (`sed`, a script, `cp`…) shows as a command, not as an edit.
 - Very large folders are capped at 3,000 nodes on screen; actions on files that are not drawn light up their nearest drawn folder.
+- On Linux, Node's recursive `fs.watch` stops at the first unreadable entry (for example a Windows junction on an NTFS drive), so the server watches each kept folder on its own instead, up to 30,000 folders. Line counts are cached in `loc-cache.json` so rescans of slow or external drives only read changed files.
 
 ## Uninstall
 

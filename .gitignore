@@ -7,3 +7,6 @@ server.log
 .open.lock
 *.bak
 *.bak.*
+loc-cache.json
+public/vendor/
+*.orig
