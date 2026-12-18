@@ -12,8 +12,11 @@ const STATE_FILE = path.join(DIR, 'last-root.json');
 const CONFIG_FILE = path.join(DIR, 'config.json'); // optional, see config.example.json
 let CONFIG = {};
 try { CONFIG = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8')); } catch {}
+// Per-OS root (same folder used from Windows and Linux): roots.win32 / roots.linux override root.
+if (CONFIG.roots && CONFIG.roots[process.platform]) CONFIG.root = CONFIG.roots[process.platform];
 const PINNED = !!(CONFIG.pin && CONFIG.root);
 const MAX_EXTRA = 600;
+const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/';
 const MAX_NODES = 3000;
 const MAX_DEPTH = 10;
 const IGNORE = new Set([
@@ -135,7 +138,7 @@ function startWatcher() {
   if (watcher) { try { watcher.close(); } catch {} watcher = null; }
   if (!root) return;
   try {
-    watcher = fs.watch(root, { recursive: true }, (evt, filename) => {
+    const onEvent = (evt, filename) => {
       if (!filename) return;
       const f = filename.toString();
       if (isIgnored(f)) return;
@@ -156,13 +159,59 @@ function startWatcher() {
         return; // content change only: no tree rescan needed
       }
       broadcast({ kind: 'fs', evt: st ? 'add' : 'remove', id: idIndex.get(key(id)) || id, timestamp: Date.now() });
+      if (st && st.isDirectory() && watcher && watcher.addDir) watcher.addDir(f);
       scheduleRescan();
       scheduleStats();
-    });
+    };
+    watcher = isWin || process.platform === 'darwin'
+      ? fs.watch(root, { recursive: true }, onEvent)
+      : treeWatch(root, onEvent);
     watcher.on('error', () => {});
   } catch (e) {
     console.error('[brain] watch failed:', e.message);
   }
+}
+
+// Linux: Node's recursive fs.watch aborts on the first unreadable entry (e.g. a Windows junction on
+// NTFS) and also watches ignored trees (node_modules...). Watch each kept directory instead.
+const MAX_WATCHED_DIRS = 30000;
+function treeWatch(base, cb) {
+  const watchers = new Map();
+  const api = {
+    on() { return api; },
+    close() { for (const w of watchers.values()) { try { w.close(); } catch {} } watchers.clear(); },
+    addDir(rel) { walk(rel); },
+  };
+  function watchOne(rel) {
+    if (watchers.has(rel) || watchers.size >= MAX_WATCHED_DIRS) return false;
+    try {
+      const w = fs.watch(path.join(base, rel), (evt, name) => {
+        if (!name) return;
+        const sub = rel ? path.join(rel, name.toString()) : name.toString();
+        if (evt === 'rename' && !fs.existsSync(path.join(base, sub))) {
+          for (const [k, ww] of watchers) if (k === sub || k.startsWith(sub + path.sep)) { try { ww.close(); } catch {} watchers.delete(k); }
+        }
+        cb(evt, sub);
+      });
+      w.on('error', () => { try { w.close(); } catch {} watchers.delete(rel); });
+      watchers.set(rel, w);
+      return true;
+    } catch { return false; }
+  }
+  function walk(rel0) {
+    const stack = [rel0];
+    while (stack.length) {
+      const rel = stack.pop();
+      if (rel && isIgnored(rel)) continue;
+      if (!watchOne(rel)) continue;
+      let ents = [];
+      try { ents = fs.readdirSync(path.join(base, rel), { withFileTypes: true }); } catch {}
+      for (const e of ents) if (e.isDirectory() && !e.isSymbolicLink()) stack.push(rel ? path.join(rel, e.name) : e.name);
+    }
+  }
+  walk('');
+  console.log('[brain] linux watcher:', watchers.size, 'dirs');
+  return api;
 }
 
 function setRoot(newRoot) {
@@ -305,12 +354,26 @@ let pstats = null, pstatsRun = 0, pstatsTimer = null, pstatsLast = 0;
 
 function countLines(buf) { let n = 0, i = 0; while ((i = buf.indexOf(10, i) + 1) > 0) n++; if (buf.length && buf[buf.length - 1] !== 10) n++; return n; }
 
+// Light on slow/external disks: line counts are cached locally (path -> [size, mtime, lines]) so a
+// re-scan only reads files that changed; the size of ignored folders (deps/builds, often tens of GB)
+// is measured once per server start; fewer parallel reads.
+const LOC_CACHE_FILE = path.join(DIR, 'loc-cache.json');
+let locCache = new Map();
+try { locCache = new Map(Object.entries(JSON.parse(fs.readFileSync(LOC_CACHE_FILE, 'utf8')))); } catch {}
+let ignBytesKnown = null;
+const STAT_CONCURRENCY = 12;
+function saveLocCache(seen) {
+  for (const k of [...locCache.keys()]) if (!seen.has(k)) locCache.delete(k);
+  try { fs.writeFileSync(LOC_CACHE_FILE, JSON.stringify(Object.fromEntries(locCache))); } catch {}
+}
+
 async function computeStats() {
   if (!root) return;
   const run = ++pstatsRun, r0 = root, t0 = Date.now();
   const st = { root: r0, dirs: 0, files: 0, bytes: 0, loc: 0, codeFiles: 0, langs: {}, exts: 0, ignBytes: 0, ignDone: false, done: false, started: t0, ms: 0 };
   const ignStack = []; // ignored folders (deps, builds, .git): counted for disk size only
   const extSet = new Set();
+  const seen = new Set();
   const stack = [r0];
   let lastSend = 0;
   while (stack.length) {
@@ -331,23 +394,29 @@ async function computeStats() {
       const lang = LANGS[ext];
       jobs.push((async () => {
         try {
-          const { size } = await fsp.stat(p);
+          const { size, mtimeMs } = await fsp.stat(p);
           st.bytes += size;
           if (lang && size <= MAX_LOC_FILE) {
-            const n = countLines(await fsp.readFile(p));
+            seen.add(p);
+            const c = locCache.get(p);
+            let n;
+            if (c && c[0] === size && c[1] === mtimeMs) n = c[2];
+            else { n = countLines(await fsp.readFile(p)); locCache.set(p, [size, mtimeMs, n]); }
             st.loc += n; st.codeFiles++;
             const L = (st.langs[lang] = st.langs[lang] || { loc: 0, files: 0 }); L.loc += n; L.files++;
           }
         } catch {}
       })());
-      if (jobs.length >= 48) { await Promise.all(jobs); jobs.length = 0; }
+      if (jobs.length >= STAT_CONCURRENCY) { await Promise.all(jobs); jobs.length = 0; }
     }
     await Promise.all(jobs);
     st.exts = extSet.size;
     if (Date.now() - lastSend > 1000) { lastSend = Date.now(); st.ms = lastSend - t0; pstats = { ...st }; broadcast({ kind: 'pstats', stats: pstats }); }
   }
   st.done = true; st.ms = Date.now() - t0; st.exts = extSet.size;
+  saveLocCache(seen);
   pstats = { ...st }; broadcast({ kind: 'pstats', stats: pstats });
+  if (ignBytesKnown && ignBytesKnown.root === r0) { ignStack.length = 0; st.ignBytes = ignBytesKnown.bytes; }
   // second pass: disk size of ignored folders (node_modules, build, .git…)
   while (ignStack.length) {
     if (run !== pstatsRun || root !== r0) return;
@@ -360,12 +429,13 @@ async function computeStats() {
       const p = path.join(d, e.name);
       if (e.isDirectory()) ignStack.push(p);
       else if (e.isFile()) jobs.push(fsp.stat(p).then((x) => { st.ignBytes += x.size; }, () => {}));
-      if (jobs.length >= 64) { await Promise.all(jobs); jobs.length = 0; }
+      if (jobs.length >= STAT_CONCURRENCY) { await Promise.all(jobs); jobs.length = 0; }
     }
     await Promise.all(jobs);
     if (Date.now() - lastSend > 1000) { lastSend = Date.now(); pstats = { ...st }; broadcast({ kind: 'pstats', stats: pstats }); }
   }
   st.ignDone = true;
+  if (!ignBytesKnown || ignBytesKnown.root !== r0) ignBytesKnown = { root: r0, bytes: st.ignBytes };
   pstats = st; pstatsLast = Date.now();
   broadcast({ kind: 'pstats', stats: pstats });
   console.log('[brain] disk size: ' + (st.bytes / 1073741824).toFixed(2) + ' GB projects + ' + (st.ignBytes / 1073741824).toFixed(2) + ' GB deps/builds');
@@ -373,9 +443,9 @@ async function computeStats() {
 }
 
 // Re-run after disk activity settles (at most once a minute).
-function scheduleStats(delay = 20000) {
+function scheduleStats(delay = 30000) {
   clearTimeout(pstatsTimer);
-  const wait = Math.max(delay, 60000 - (Date.now() - pstatsLast));
+  const wait = Math.max(delay, 300000 - (Date.now() - pstatsLast)); // at most every 5 min
   pstatsTimer = setTimeout(() => computeStats().catch(() => {}), wait);
 }
 
@@ -409,6 +479,26 @@ const server = http.createServer((req, res) => {
     fs.readFile(url.pathname === '/previews.html' ? path.join(DIR, 'public', 'previews.html') : INDEX, (err, buf) => {
       if (err) { res.writeHead(500); return res.end('index.html missing'); }
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(buf);
+    });
+    return;
+  }
+  if (req.method === 'GET' && url.pathname.startsWith('/vendor/')) {
+    // three.js: local copy in public/vendor/three if present (works offline and in browsers that block
+    // jsdelivr), otherwise a redirect to the same version on the CDN.
+    const base = path.join(DIR, 'public', 'vendor');
+    const file = path.resolve(base, '.' + decodeURIComponent(url.pathname.slice('/vendor'.length)));
+    if (!file.startsWith(base + path.sep)) { res.writeHead(403); return res.end(); }
+    fs.readFile(file, (err, buf) => {
+      if (err) {
+        // No local copy (public/vendor is optional): fall back to the pinned CDN build.
+        const rel = url.pathname.slice('/vendor/three/'.length);
+        if (!url.pathname.startsWith('/vendor/three/') || rel.includes('..')) { res.writeHead(404); return res.end('not found'); }
+        const cdn = THREE_CDN + (rel.startsWith('addons/') ? 'examples/jsm/' + rel.slice('addons/'.length) : rel);
+        res.writeHead(302, { Location: cdn, 'Cache-Control': 'no-cache' });
+        return res.end();
+      }
+      res.writeHead(200, { 'Content-Type': file.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8', 'Cache-Control': 'max-age=86400' });
       res.end(buf);
     });
     return;

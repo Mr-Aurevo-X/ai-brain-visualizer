@@ -100,8 +100,8 @@
 </style>
 <script type="importmap">
 { "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  "three": "/vendor/three/build/three.module.js",
+  "three/addons/": "/vendor/three/addons/"
 } }
 </script>
 </head>
@@ -174,6 +174,30 @@
 <div id="tip"></div>
 <div id="idle"></div>
 
+<script>
+// Fallback (classic script, independent of the 3D module): if the module crashed, e.g. WebGL
+// unavailable because hardware acceleration is off, keep this tab connected so new agent sessions
+// see it and do not open another tab, and explain how to get the 3D view back.
+setTimeout(function () {
+  if (window.__brainLinked) return;
+  var txt = document.getElementById('wsTxt'), dot = document.getElementById('wsDot');
+  function link() {
+    if (window.__brainLinked) return;
+    var ws = new WebSocket('ws://' + location.host);
+    window.__brainFallbackWs = ws;
+    ws.onopen = function () { if (dot) dot.classList.add('on'); if (txt) txt.textContent = 'ONLINE (NO 3D)'; };
+    ws.onclose = function () { if (txt && !window.__brainLinked) txt.textContent = 'RELINKING…'; setTimeout(link, 3000); };
+  }
+  link();
+  var b = document.createElement('div');
+  b.id = 'no3d';
+  b.style.cssText = 'position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);max-width:580px;padding:22px 26px;background:rgba(5,12,20,.95);border:1px solid #2bd4ff;color:#cfefff;font:14px/1.6 monospace;z-index:99999';
+  b.innerHTML = '<b style="color:#2bd4ff">3D VIEW UNAVAILABLE</b><br><br>The browser refuses WebGL (hardware acceleration is probably turned off).' +
+    '<br><br>Chrome / Brave / Edge: open <b>chrome://settings/system</b>, turn on <b>Use graphics acceleration when available</b>, then <b>Relaunch</b>.' +
+    '<br><br>This tab stays connected, so new agent sessions will not open another one.';
+  document.body.appendChild(b);
+}, 2500);
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -1084,7 +1108,7 @@ applyStyle(STYLE === 'galaxy' || STYLE === 'brain');
 let ws, retry = 500;
 function connect() {
   ws = new WebSocket(`ws://${location.host}`);
-  ws.onopen = () => { retry = 500; $('wsDot').classList.add('on'); $('wsTxt').textContent = 'ONLINE'; };
+  ws.onopen = () => { retry = 500; window.__brainLinked = true; if (window.__brainFallbackWs) { try { window.__brainFallbackWs.close(); } catch {} } $('wsDot').classList.add('on'); $('wsTxt').textContent = 'ONLINE'; };
   ws.onclose = () => { $('wsDot').classList.remove('on'); $('wsTxt').textContent = 'RELINKING…'; setTimeout(connect, retry); retry = Math.min(retry * 1.6, 5000); };
   ws.onmessage = (msg) => {
     let m; try { m = JSON.parse(msg.data); } catch { return; }
